@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url'
 const e2eSnapshotPath = fileURLToPath(
   new URL('./test-results/e2e-content.snapshot.json', import.meta.url),
 )
+const webkitHydrationSpec = /webkit-hydration\.spec\.ts/
 
 export default defineConfig({
   testDir: './tests/e2e',
@@ -21,11 +22,18 @@ export default defineConfig({
   projects: [
     {
       name: 'mobile-chromium',
+      testIgnore: webkitHydrationSpec,
       use: { ...devices['Pixel 5'] },
     },
     {
       name: 'desktop-chromium',
+      testIgnore: webkitHydrationSpec,
       use: { ...devices['Desktop Chrome'] },
+    },
+    {
+      name: 'desktop-webkit',
+      testMatch: webkitHydrationSpec,
+      use: { ...devices['Desktop Safari'] },
     },
   ],
   webServer: {

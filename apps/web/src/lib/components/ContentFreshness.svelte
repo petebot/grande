@@ -9,13 +9,23 @@
     generatedAt: IsoDateTime
   } = $props()
 
-  const savedAt = $derived(
-    new Intl.DateTimeFormat('en-US', {
-      dateStyle: 'medium',
-      timeStyle: 'short',
+  function formattedTimestamp(value: IsoDateTime): string {
+    const parts = new Intl.DateTimeFormat('en-US-u-ca-gregory-nu-latn', {
+      day: 'numeric',
+      hour: 'numeric',
+      hour12: true,
+      minute: '2-digit',
+      month: 'short',
       timeZone: 'America/New_York',
-    }).format(new Date(generatedAt)),
-  )
+      year: 'numeric',
+    }).formatToParts(new Date(value))
+    const part = (type: Intl.DateTimeFormatPartTypes): string =>
+      parts.find((candidate) => candidate.type === type)?.value ?? ''
+
+    return `${part('month')} ${part('day')}, ${part('year')} at ${part('hour')}:${part('minute')} ${part('dayPeriod')}`
+  }
+
+  const savedAt = $derived(formattedTimestamp(generatedAt))
 </script>
 
 {#if contentSource !== 'live'}

@@ -1,7 +1,10 @@
 <script lang="ts">
+  import { resolve } from '$app/paths'
+
   import Announcement from '$lib/components/Announcement.svelte'
   import BrandMark from '$lib/components/BrandMark.svelte'
   import ContentFreshness from '$lib/components/ContentFreshness.svelte'
+  import GoogleRating from '$lib/components/GoogleRating.svelte'
   import HoursStatus from '$lib/components/HoursStatus.svelte'
   import MenuSection from '$lib/components/MenuSection.svelte'
   import Seo from '$lib/components/Seo.svelte'
@@ -68,14 +71,6 @@
     </div>
   </section>
 
-  {#if data.content.announcements.length > 0}
-    <section class="announcements" aria-label="Notices" aria-live="polite">
-      {#each data.content.announcements as announcement, index (index)}
-        <Announcement {announcement} serverNow={data.serverNow} />
-      {/each}
-    </section>
-  {/if}
-
   <MenuSection heading={data.content.page.menuHeading} categories={data.content.menu} />
 
   {#if data.content.page.storyBlocks.length > 0}
@@ -92,7 +87,7 @@
   {/if}
 
   <section class="visit" aria-labelledby="location-heading">
-    <div>
+    <div class="visit-details">
       <h2 id="location-heading">{data.content.page.locationHeading}</h2>
       <address>{address}</address>
       <p>
@@ -105,17 +100,47 @@
           Get directions to this location
         </a>
       </p>
+      {#if data.googlePlacesEnabled}
+        <GoogleRating fallbackUrl={data.content.business.directionsUrl} />
+      {/if}
     </div>
     <div>
       <h3>Weekly hours</h3>
-      <WeeklyHours schedule={data.content.weeklySchedule} />
+      <WeeklyHours
+        hours={data.currentHours}
+        refreshInput={{
+          hoursExceptions: data.content.hoursExceptions,
+          timeZone: data.content.business.timezone,
+          weeklySchedule: data.content.weeklySchedule,
+        }}
+        schedule={data.content.weeklySchedule}
+      />
     </div>
   </section>
 
   <footer>
-    <strong>{data.content.business.name}</strong>
-    <span>{address}</span>
+    <div class="footer-identity">
+      <strong>{data.content.business.name}</strong>
+      <span>{address}</span>
+    </div>
+    <nav aria-label="Legal information">
+      <a href={resolve('/privacy')}>Privacy</a>
+      <a href={resolve('/terms')}>Terms</a>
+    </nav>
   </footer>
+
+  {#if data.content.announcements.length > 0}
+    <section
+      class="announcements"
+      data-testid="announcement-toasts"
+      aria-label="Notices"
+      aria-live="polite"
+    >
+      {#each data.content.announcements as announcement, index (index)}
+        <Announcement {announcement} serverNow={data.serverNow} />
+      {/each}
+    </section>
+  {/if}
 </main>
 
 <style>
@@ -232,12 +257,28 @@
   }
 
   .announcements {
+    position: fixed;
+    right: max(var(--space-4), env(safe-area-inset-right));
+    bottom: max(var(--space-4), env(safe-area-inset-bottom));
+    left: max(var(--space-4), env(safe-area-inset-left));
+    z-index: var(--layer-overlay);
     display: grid;
-    gap: 0.75rem;
+    gap: var(--space-3);
+    width: auto;
+    max-width: var(--width-reading);
+    max-height: calc(100dvh - var(--space-6));
+    margin: 0 auto;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    pointer-events: none;
   }
 
   .announcements:empty {
     display: none;
+  }
+
+  .announcements :global(aside) {
+    pointer-events: auto;
   }
 
   .story,
@@ -262,6 +303,21 @@
   .visit {
     display: grid;
     gap: 2rem;
+  }
+
+  .visit-details {
+    display: grid;
+    align-content: start;
+    gap: var(--space-3);
+  }
+
+  .visit-details > h2,
+  .visit-details > p {
+    margin: 0;
+  }
+
+  .visit-details :global(.google-rating) {
+    margin-top: var(--space-3);
   }
 
   .visit h3 {
@@ -291,9 +347,28 @@
     font-size: 0.85rem;
   }
 
-  footer span {
+  .footer-identity {
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  .footer-identity span {
     max-width: 28ch;
-    text-align: right;
+  }
+
+  footer nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--space-4);
+  }
+
+  footer a {
+    min-height: var(--target-minimum);
+    display: inline-flex;
+    align-items: center;
+    color: var(--color-text);
+    font-weight: 800;
   }
 
   @media (min-width: 48rem) {

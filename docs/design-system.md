@@ -34,9 +34,10 @@ The source of truth is `apps/web/src/lib/design/tokens.css`. It uses three layer
 ### Color
 
 The observed sign pair is violet-black `#17141c` on warm tan `#a6855f`, measured at approximately
-5.33:1 contrast. Paper surfaces extend the palette without introducing a competing brand color.
-There is one light theme; forced-colors behavior is supported for focus, but dark mode is not part of
-the current business need.
+5.33:1 contrast. Paper surfaces extend the palette without introducing a competing brand color. The
+Google Maps attribution gray is isolated as a provider-mandated semantic text role rather than
+treated as a brand color. There is one light theme; forced-colors behavior is supported for focus,
+but dark mode is not part of the current business need.
 
 ### Typography
 
@@ -76,16 +77,24 @@ use and a stable API.
 - `BrandMark`: responsive SVG reconstruction using matching compact and tall outlined paths; optional
   scroll-linked morph; accessible image label; static reduced-motion state; provisional artwork
   status.
-- `Announcement`: information or urgent notice, optional action, scheduled visibility, responsive
-  stacked state on narrow containers.
+- `Announcement`: bottom-toast information or urgent notice, optional action, scheduled visibility,
+  accessible dismissal, and a responsive stacked state on narrow containers. Dismissal lasts for
+  the current page visit; scheduled content remains eligible to appear again after a reload.
 - `ContentFreshness`: live-service fallback status; absent when content is live.
-- `HoursStatus`: open/closed, next transition, today's hours, and exception note; announces updates.
+- `HoursStatus`: open/closed, opening-soon and closing-soon states, next transition, today's hours,
+  and exception note; announces updates. “Opening soon” begins 60 minutes before opening and
+  “Closing soon” begins 30 minutes before closing.
+- `GoogleRating`: optional, no-store Google Maps rating enrichment with loading, live, and
+  unavailable states; retains a direct Maps link when live data fails; includes provider-required
+  attribution in the same visually separated container.
 - `MenuItem`: optional decorative emoji, fixed/market pricing, availability, dietary, heat,
   seasonality, and sold-out states. Emoji precede the visible name but remain hidden from assistive
   technology so the item name supplies the accessible text without repetition.
 - `MenuSection`: category composition and empty-category tolerance.
 - `VisitActions`: menu, call, directions, and optional ordering actions with keyboard-visible states.
-- `WeeklyHours`: seven-day definition list with closed and overnight interval states.
+- `WeeklyHours`: seven-day definition list with closed and overnight interval states; marks the
+  restaurant-local current day, uses exception-aware hours for that row, and adds a textual live
+  status when the current day has service hours.
 
 ### Patterns
 
@@ -95,14 +104,17 @@ use and a stable API.
   the printed sheet without copying its crowded line lengths.
 - **Continuity state:** a saved content snapshot preserves menu and hours when Sanity is unavailable,
   while `ContentFreshness` explains the condition.
+- **External enrichment:** Google Maps social proof loads independently from the cacheable public
+  page; its failure never replaces or blocks restaurant-controlled operational facts.
 - **Brand reveal:** the landing composition holds the burrito and compact wordmark in a sticky scene,
   stretches the letters behind the food as the page advances, then releases the completed tall mark
   into document flow. The burrito remains foreground content throughout.
 
 ### Feature UI
 
-The public hero, story, visit block, footer, error screen, and `/system` catalog are feature-level
-compositions. They use system tokens and components but are not generalized prematurely.
+The public hero, story, visit block, footer, privacy and terms documents, error screen, and `/system`
+catalog are feature-level compositions. They use system tokens and components but are not
+generalized prematurely.
 
 ## Accessibility and resilience
 
@@ -136,6 +148,67 @@ The weekly contract-version workflow compares this adopted version with the cano
 fails visibly when review is required; it never replaces the local contract.
 
 ## Decisions and change history
+
+### 2026-07-26 — Deterministic WebKit hydration
+
+- Replaced runtime-dependent combined date/time punctuation in `ContentFreshness` with an explicit
+  phrase assembled from locale parts, preserving the same readable Eastern timestamp in Node,
+  Chromium, and WebKit.
+- Removed the Svelte hydration recovery that could race the sticky GSAP hero and intermittently leave
+  Orion’s WebKit compositor showing only the body background.
+- Kept the full animated hero in supported motion environments; no user-agent detection or reduced
+  browser experience was introduced.
+- Added a dedicated WebKit browser project that verifies the stale-content state, repeated hydration,
+  visible hero and menu, and absence of hydration-mismatch warnings.
+- No tokens, component APIs, content hierarchy, or `/system` states changed.
+
+### 2026-07-26 — Dismissible bottom announcement toast
+
+- Moved public announcements from the document flow into a bottom-safe-area toast stack so notices
+  remain available without interrupting the menu’s reading sequence.
+- Added a clearly named native dismiss button with the shared focus treatment and 44px minimum target.
+- Kept dismissal scoped to the current page visit; reloads intentionally restore active operational
+  notices, and future scheduled announcements can still appear at their configured time.
+- Reused the overlay layer, paper surfaces, spacing, border, radius, shadow, focus, and motion tokens;
+  no new foundation tokens were introduced.
+- Retained the inline `/system` specimen and added automated positioning, target-size, dismissal,
+  scheduling, mobile, desktop, and visual coverage.
+
+### 2026-07-26 — Current-day weekly hours state
+
+- Highlighted the restaurant-local current day with both a structural marker and visible “Today”
+  text, so the emphasis does not depend on color.
+- Reused the timezone- and exception-aware hours resolver for the weekly row and the main status
+  card, including automatic browser refreshes at operational transitions.
+- Added “Opening soon” for the 60 minutes before opening and “Closing soon” for the 30 minutes before
+  close; exact opening and closing instants continue to use inclusive-open, exclusive-close rules.
+- Used existing semantic color, spacing, border, radius, and typography tokens; no new foundation
+  tokens were introduced.
+- Added the live current-day state to `/system` and automated unit, transition, and visual coverage.
+
+### 2026-07-24 — Sign-derived G favicon
+
+- Replaced the framework placeholder favicon with a standalone browser icon derived from the exact
+  compact `G` path used by `BrandMark`.
+- Centered the ink-colored letter on the warm sign field so the small icon retains the storefront
+  mark's established contrast and character.
+- Repeated the two provisional sampled color values inside the standalone SVG because browser icons
+  cannot consume application CSS tokens; no new palette values or system components were added.
+- Kept the favicon provisional pending original artwork or written business approval. The `/system`
+  specimen is unchanged because the favicon appears in browser chrome rather than the page UI.
+
+### 2026-07-24 — Optional Google Maps rating enrichment
+
+- Added a clearly attributed `GoogleRating` card for the public rating, review count, and direct
+  reviews link while keeping Sanity as the authority for hours, phone, address, and menu content.
+- Loaded Google Maps content through a server-only, no-store endpoint so the API key is not exposed
+  and the cacheable primary page remains independent from third-party availability.
+- Added a provider-mandated attribution text token, loading/live/unavailable states, and the
+  component's representative live state to `/system`.
+- Added public privacy and terms pages linked from the footer to document the optional provider and
+  its policies.
+- Kept the integration disabled unless both Google Places environment values are present; partial
+  configuration and provider failures degrade to the existing restaurant experience.
 
 ### 2026-07-23 — Scroll-linked Grande reveal
 

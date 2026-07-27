@@ -29,6 +29,7 @@ describe('resolveHours', () => {
     })
 
     expect(atOpening).toMatchObject({
+      resolvedAt: '2030-07-18T15:00:00.000Z',
       status: 'open',
       localDate: '2030-07-18',
       currentInterval: {

@@ -31,6 +31,7 @@ export interface HoursTransition {
 }
 
 export interface ResolvedHours {
+  readonly resolvedAt: string
   readonly status: 'open' | 'closed'
   readonly localDate: string
   readonly currentInterval: ResolvedInterval | null
@@ -194,7 +195,7 @@ function localBoundaryInstant(
   return edge === 'opening' ? Math.min(...candidates) : Math.max(...candidates)
 }
 
-function dayOfWeek(date: string): WeeklyScheduleDay['day'] {
+export function weekdayForLocalDate(date: string): WeeklyScheduleDay['day'] {
   const [year, month, day] = parseLocalDate(date)
   const sundayFirstIndex = new Date(Date.UTC(year, month - 1, day)).getUTCDay()
 
@@ -257,7 +258,7 @@ function intervalsForDate(
 
   return {
     exception: undefined,
-    intervals: weeklySchedule.find(({ day }) => day === dayOfWeek(date))?.intervals ?? [],
+    intervals: weeklySchedule.find(({ day }) => day === weekdayForLocalDate(date))?.intervals ?? [],
     source: 'weekly',
   }
 }
@@ -352,6 +353,7 @@ export function resolveHours({
         at: new Date(current.closesAt).toISOString(),
         status: 'closed',
       },
+      resolvedAt: now.toISOString(),
       status: 'open',
       today: today.publicValue,
     }
@@ -369,6 +371,7 @@ export function resolveHours({
           status: 'open',
         }
       : null,
+    resolvedAt: now.toISOString(),
     status: 'closed',
     today: today.publicValue,
   }
