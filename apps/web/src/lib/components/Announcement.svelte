@@ -22,6 +22,7 @@
   }
 
   let clientVisibility = $state<boolean | undefined>()
+  let dismissed = $state(false)
   const isVisible = $derived(clientVisibility ?? isVisibleAt(Date.parse(serverNow)))
 
   onMount(() => {
@@ -62,9 +63,12 @@
   )
 </script>
 
-{#if isVisible}
-  <aside class:urgent={announcement.kind === 'closure' || announcement.kind === 'service-change'}>
-    <div>
+{#if isVisible && !dismissed}
+  <aside
+    class:urgent={announcement.kind === 'closure' || announcement.kind === 'service-change'}
+    data-testid="announcement-toast"
+  >
+    <div class="content">
       <h2>{announcement.title}</h2>
       <p>{announcement.message}</p>
     </div>
@@ -76,18 +80,31 @@
         <a href={resolve(announcement.action.url as '/')}>{announcement.action.label}</a>
       {/if}
     {/if}
+    <button
+      aria-label={`Dismiss ${announcement.title}`}
+      class="dismiss"
+      onclick={() => (dismissed = true)}
+      type="button"
+    >
+      <span aria-hidden="true">×</span>
+    </button>
   </aside>
 {/if}
 
 <style>
   aside {
+    position: relative;
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     justify-content: space-between;
-    gap: 1rem;
-    padding: 1rem;
-    border-left: 0.4rem solid var(--color-border-strong);
+    gap: var(--space-4);
+    padding: var(--space-4) calc(var(--target-minimum) + var(--space-4)) var(--space-4)
+      var(--space-4);
+    border: var(--border-strong);
+    border-left-width: var(--space-2);
+    border-radius: var(--radius-medium);
     background: var(--color-surface-subtle);
+    box-shadow: var(--shadow-sheet);
   }
 
   aside.urgent {
@@ -97,6 +114,10 @@
   h2,
   p {
     margin: 0;
+  }
+
+  .content {
+    min-width: 0;
   }
 
   h2 {
@@ -114,9 +135,37 @@
     font-weight: 800;
   }
 
+  .dismiss {
+    position: absolute;
+    top: var(--space-2);
+    right: var(--space-2);
+    display: grid;
+    width: var(--target-minimum);
+    min-width: var(--target-minimum);
+    height: var(--target-minimum);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-small);
+    place-items: center;
+    background: transparent;
+    color: var(--color-text);
+    cursor: pointer;
+    font-size: var(--font-size-heading-small);
+    font-weight: 800;
+    line-height: var(--line-height-tight);
+    transition: background var(--motion-fast) var(--motion-ease);
+  }
+
+  .dismiss:hover {
+    background: var(--color-surface-accent);
+  }
+
+  .dismiss:active {
+    background: var(--color-surface-page);
+  }
+
   @media (max-width: 28rem) {
     aside {
-      align-items: flex-start;
       flex-direction: column;
     }
   }

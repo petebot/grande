@@ -71,14 +71,6 @@
     </div>
   </section>
 
-  {#if data.content.announcements.length > 0}
-    <section class="announcements" aria-label="Notices" aria-live="polite">
-      {#each data.content.announcements as announcement, index (index)}
-        <Announcement {announcement} serverNow={data.serverNow} />
-      {/each}
-    </section>
-  {/if}
-
   <MenuSection heading={data.content.page.menuHeading} categories={data.content.menu} />
 
   {#if data.content.page.storyBlocks.length > 0}
@@ -114,7 +106,15 @@
     </div>
     <div>
       <h3>Weekly hours</h3>
-      <WeeklyHours schedule={data.content.weeklySchedule} />
+      <WeeklyHours
+        hours={data.currentHours}
+        refreshInput={{
+          hoursExceptions: data.content.hoursExceptions,
+          timeZone: data.content.business.timezone,
+          weeklySchedule: data.content.weeklySchedule,
+        }}
+        schedule={data.content.weeklySchedule}
+      />
     </div>
   </section>
 
@@ -128,6 +128,19 @@
       <a href={resolve('/terms')}>Terms</a>
     </nav>
   </footer>
+
+  {#if data.content.announcements.length > 0}
+    <section
+      class="announcements"
+      data-testid="announcement-toasts"
+      aria-label="Notices"
+      aria-live="polite"
+    >
+      {#each data.content.announcements as announcement, index (index)}
+        <Announcement {announcement} serverNow={data.serverNow} />
+      {/each}
+    </section>
+  {/if}
 </main>
 
 <style>
@@ -244,12 +257,28 @@
   }
 
   .announcements {
+    position: fixed;
+    right: max(var(--space-4), env(safe-area-inset-right));
+    bottom: max(var(--space-4), env(safe-area-inset-bottom));
+    left: max(var(--space-4), env(safe-area-inset-left));
+    z-index: var(--layer-overlay);
     display: grid;
-    gap: 0.75rem;
+    gap: var(--space-3);
+    width: auto;
+    max-width: var(--width-reading);
+    max-height: calc(100dvh - var(--space-6));
+    margin: 0 auto;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    pointer-events: none;
   }
 
   .announcements:empty {
     display: none;
+  }
+
+  .announcements :global(aside) {
+    pointer-events: auto;
   }
 
   .story,

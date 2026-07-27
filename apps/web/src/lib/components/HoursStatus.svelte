@@ -1,9 +1,9 @@
 <script lang="ts">
   import { onMount } from 'svelte'
 
-  import { resolveHours, type ResolvedHours, type ResolveHoursInput } from '$lib/hours/resolve'
-
-  const MAX_REFRESH_DELAY_MS = 5 * 60 * 1_000
+  import { observeLiveHours } from '$lib/hours/live'
+  import { presentHoursStatus } from '$lib/hours/presentation'
+  import type { ResolvedHours, ResolveHoursInput } from '$lib/hours/resolve'
 
   let {
     hours,
@@ -17,37 +17,7 @@
   const currentHours = $derived(clientHours ?? hours)
   const timeZone = $derived(refreshInput.timeZone)
 
-  onMount(() => {
-    let refreshTimer: number | undefined
-
-    function scheduleRefresh(): void {
-      const now = new Date()
-      clientHours = resolveHours({ ...refreshInput, now })
-      const transitionAt = clientHours.nextTransition
-        ? new Date(clientHours.nextTransition.at).getTime()
-        : undefined
-      const delay =
-        transitionAt !== undefined && transitionAt > now.getTime()
-          ? Math.min(MAX_REFRESH_DELAY_MS, transitionAt - now.getTime())
-          : MAX_REFRESH_DELAY_MS
-
-      refreshTimer = window.setTimeout(scheduleRefresh, Math.max(1, delay))
-    }
-
-    function refreshWhenVisible(): void {
-      if (document.visibilityState !== 'visible') return
-      if (refreshTimer) window.clearTimeout(refreshTimer)
-      scheduleRefresh()
-    }
-
-    scheduleRefresh()
-    document.addEventListener('visibilitychange', refreshWhenVisible)
-
-    return () => {
-      if (refreshTimer) window.clearTimeout(refreshTimer)
-      document.removeEventListener('visibilitychange', refreshWhenVisible)
-    }
-  })
+  onMount(() => observeLiveHours(refreshInput, (value) => (clientHours = value)))
 
   function time(isoDateTime: string): string {
     return new Intl.DateTimeFormat('en-US', {
@@ -72,7 +42,7 @@
     return `Opens ${day} at ${time(isoDateTime)}`
   }
 
-  const statusLabel = $derived(currentHours.status === 'open' ? 'Open now' : 'Closed')
+  const statusPresentation = $derived(presentHoursStatus(currentHours))
   const transitionLabel = $derived(
     currentHours.status === 'open' && currentHours.nextTransition
       ? `Closes at ${time(currentHours.nextTransition.at)}`
@@ -97,7 +67,7 @@
   aria-live="polite"
 >
   <p class:open={currentHours.status === 'open'} class="status" id="current-hours-heading">
-    {statusLabel}
+    {statusPresentation.label}
   </p>
   <p class="transition">{transitionLabel}</p>
   <p class="today"><strong>Today:</strong> {todayLabel}</p>

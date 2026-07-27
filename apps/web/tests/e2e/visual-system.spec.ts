@@ -20,6 +20,9 @@ test.describe('public visual system baselines', () => {
     await page.goto('/')
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
     await expect(page.getByTestId('google-rating')).toHaveAttribute('data-google-status', 'live')
+    await expect(page.locator('[aria-current="date"]')).toContainText('Monday')
+    await expect(page.locator('[aria-current="date"]')).toContainText('Today')
+    await expect(page.getByTestId('current-day-hours-status')).toHaveCount(0)
 
     await expect(page).toHaveScreenshot('public-page.png', SCREENSHOT_OPTIONS)
   })
@@ -38,6 +41,7 @@ test.describe('public visual system baselines', () => {
   test('preserves the living design-system specimen', async ({ page }) => {
     await page.goto('/system')
     await expect(page.getByTestId('design-system')).toBeVisible()
+    await expect(page.getByTestId('current-day-hours-status')).toHaveText('Open now')
 
     await expect(page).toHaveScreenshot('design-system.png', SCREENSHOT_OPTIONS)
   })

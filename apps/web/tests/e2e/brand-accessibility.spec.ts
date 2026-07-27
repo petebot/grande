@@ -94,6 +94,33 @@ test.describe('brand accessibility guardrails', () => {
       .toBe('auto')
   })
 
+  test('keeps the notice at the viewport bottom and dismisses it accessibly', async ({ page }) => {
+    await page.goto('/')
+
+    const toastRegion = page.getByTestId('announcement-toasts')
+    const toast = page.getByTestId('announcement-toast')
+    const dismiss = page.getByRole('button', { name: 'Dismiss Active development notice' })
+
+    await expect(toast).toBeVisible()
+
+    const toastBox = await toast.boundingBox()
+    const dismissBox = await dismiss.boundingBox()
+    const viewport = page.viewportSize()
+
+    expect(await toastRegion.evaluate((element) => getComputedStyle(element).position)).toBe(
+      'fixed',
+    )
+    expect(toastBox).not.toBeNull()
+    expect(viewport).not.toBeNull()
+    expect(viewport!.height - (toastBox!.y + toastBox!.height)).toBeLessThanOrEqual(32)
+    expect(dismissBox?.height).toBeGreaterThanOrEqual(44)
+    expect(dismissBox?.width).toBeGreaterThanOrEqual(44)
+
+    await dismiss.focus()
+    await page.keyboard.press('Enter')
+    await expect(toast).toHaveCount(0)
+  })
+
   test('keeps all essential decisions usable when media is missing', async ({ page }) => {
     await page.route(/\.(?:avif|gif|jpe?g|png|webp)(?:\?.*)?$/i, (route) => route.abort())
     await page.goto('/')

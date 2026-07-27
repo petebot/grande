@@ -48,6 +48,7 @@
     },
     localDate: '2030-07-15',
     nextTransition: { at: '2030-07-16T00:00:00.000Z', status: 'closed' },
+    resolvedAt: fixedNow,
     status: 'open',
     today: {
       date: '2030-07-15',
@@ -263,7 +264,17 @@
       <p>Hours component</p>
       <h2 id="weekly-heading">Weekly schedule</h2>
     </div>
-    <div class="hours-sheet"><WeeklyHours schedule={weeklySchedule} /></div>
+    <div class="hours-sheet">
+      <WeeklyHours
+        {hours}
+        refreshInput={{
+          hoursExceptions: [],
+          timeZone: business.timezone,
+          weeklySchedule,
+        }}
+        schedule={weeklySchedule}
+      />
+    </div>
   </section>
 </main>
 

@@ -6,7 +6,12 @@ current public rating and review count.
 
 ## Local development
 
-Copy the repository `.env.example` to `apps/web/.env.local`, populate the Sanity values, then run:
+Use Node.js 22.13.1. The version is pinned in both `.nvmrc` and `.node-version`; with NVM, run
+`nvm use` from the repository root. pnpm also installs the pinned project runtime so workspace
+scripts do not fall back to a different system Node version.
+
+Copy the repository `.env.example` to `.env` or `.env.local` at the repository root, populate the
+Sanity values, then run:
 
 ```sh
 pnpm --filter @grande/web dev

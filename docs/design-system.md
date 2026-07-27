@@ -77,10 +77,13 @@ use and a stable API.
 - `BrandMark`: responsive SVG reconstruction using matching compact and tall outlined paths; optional
   scroll-linked morph; accessible image label; static reduced-motion state; provisional artwork
   status.
-- `Announcement`: information or urgent notice, optional action, scheduled visibility, responsive
-  stacked state on narrow containers.
+- `Announcement`: bottom-toast information or urgent notice, optional action, scheduled visibility,
+  accessible dismissal, and a responsive stacked state on narrow containers. Dismissal lasts for
+  the current page visit; scheduled content remains eligible to appear again after a reload.
 - `ContentFreshness`: live-service fallback status; absent when content is live.
-- `HoursStatus`: open/closed, next transition, today's hours, and exception note; announces updates.
+- `HoursStatus`: open/closed, opening-soon and closing-soon states, next transition, today's hours,
+  and exception note; announces updates. “Opening soon” begins 60 minutes before opening and
+  “Closing soon” begins 30 minutes before closing.
 - `GoogleRating`: optional, no-store Google Maps rating enrichment with loading, live, and
   unavailable states; retains a direct Maps link when live data fails; includes provider-required
   attribution in the same visually separated container.
@@ -89,7 +92,9 @@ use and a stable API.
   technology so the item name supplies the accessible text without repetition.
 - `MenuSection`: category composition and empty-category tolerance.
 - `VisitActions`: menu, call, directions, and optional ordering actions with keyboard-visible states.
-- `WeeklyHours`: seven-day definition list with closed and overnight interval states.
+- `WeeklyHours`: seven-day definition list with closed and overnight interval states; marks the
+  restaurant-local current day, uses exception-aware hours for that row, and adds a textual live
+  status when the current day has service hours.
 
 ### Patterns
 
@@ -143,6 +148,43 @@ The weekly contract-version workflow compares this adopted version with the cano
 fails visibly when review is required; it never replaces the local contract.
 
 ## Decisions and change history
+
+### 2026-07-26 — Deterministic WebKit hydration
+
+- Replaced runtime-dependent combined date/time punctuation in `ContentFreshness` with an explicit
+  phrase assembled from locale parts, preserving the same readable Eastern timestamp in Node,
+  Chromium, and WebKit.
+- Removed the Svelte hydration recovery that could race the sticky GSAP hero and intermittently leave
+  Orion’s WebKit compositor showing only the body background.
+- Kept the full animated hero in supported motion environments; no user-agent detection or reduced
+  browser experience was introduced.
+- Added a dedicated WebKit browser project that verifies the stale-content state, repeated hydration,
+  visible hero and menu, and absence of hydration-mismatch warnings.
+- No tokens, component APIs, content hierarchy, or `/system` states changed.
+
+### 2026-07-26 — Dismissible bottom announcement toast
+
+- Moved public announcements from the document flow into a bottom-safe-area toast stack so notices
+  remain available without interrupting the menu’s reading sequence.
+- Added a clearly named native dismiss button with the shared focus treatment and 44px minimum target.
+- Kept dismissal scoped to the current page visit; reloads intentionally restore active operational
+  notices, and future scheduled announcements can still appear at their configured time.
+- Reused the overlay layer, paper surfaces, spacing, border, radius, shadow, focus, and motion tokens;
+  no new foundation tokens were introduced.
+- Retained the inline `/system` specimen and added automated positioning, target-size, dismissal,
+  scheduling, mobile, desktop, and visual coverage.
+
+### 2026-07-26 — Current-day weekly hours state
+
+- Highlighted the restaurant-local current day with both a structural marker and visible “Today”
+  text, so the emphasis does not depend on color.
+- Reused the timezone- and exception-aware hours resolver for the weekly row and the main status
+  card, including automatic browser refreshes at operational transitions.
+- Added “Opening soon” for the 60 minutes before opening and “Closing soon” for the 30 minutes before
+  close; exact opening and closing instants continue to use inclusive-open, exclusive-close rules.
+- Used existing semantic color, spacing, border, radius, and typography tokens; no new foundation
+  tokens were introduced.
+- Added the live current-day state to `/system` and automated unit, transition, and visual coverage.
 
 ### 2026-07-24 — Sign-derived G favicon
 
