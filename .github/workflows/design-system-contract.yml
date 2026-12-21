@@ -8,8 +8,12 @@ on:
 permissions:
   contents: read
 
+concurrency: design-system-contract
+
 jobs:
   version-check:
+    outputs:
+      update: ${{ steps.compare.outputs.update }}
     name: Check canonical version
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -33,7 +37,28 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Compare adopted and canonical contracts
+      - id: compare
+        name: Compare adopted and canonical contracts
         env:
           DESIGN_SYSTEM_CONTRACT_TOKEN: ${{ secrets.DESIGN_SYSTEM_CONTRACT_TOKEN }}
         run: pnpm design-system:version
+
+  remind:
+    needs: version-check
+    if: needs.version-check.outputs.update != ''
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Open a review issue once per version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.version-check.outputs.update }}
+        run: |
+          title="Review design-system contract $VERSION"
+          titles=$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues?state=all&per_page=100" --jq '.[] | select(.pull_request == null) | .title')
+          if ! grep -Fxq "$title" <<< "$titles"; then
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" \
+              --body "An optional [contract update](https://github.com/petebot/portfolio26/blob/main/DESIGN_SYSTEM_CONTRACT.md) is available. Review the changes against the local copy. Adopt in a separate PR or close this issue to skip $VERSION."
+          fi
+          echo "$title" >> "$GITHUB_STEP_SUMMARY"

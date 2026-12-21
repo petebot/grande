@@ -1,9 +1,9 @@
 # Grande Burrito Sign & Sheet System
 
 - **Status:** emerging
-- **Contract:** Design System Contract 1.0.0
+- **Contract:** Design System Contract 1.1.0
 - **Canonical contract:** <https://raw.githubusercontent.com/petebot/portfolio26/main/DESIGN_SYSTEM_CONTRACT.md>
-- **Adopted:** 2026-07-22 from the owner-supplied `codex/design-system-contract` branch
+- **Adopted:** 2026-12-21 from `petebot/portfolio26` on `main`
 - **Specimen:** `/system` in development and automated browser-test builds; intentionally unavailable in production
 
 This system translates Grande Burrito's photographed storefront sign and compact printed menus into
@@ -132,8 +132,9 @@ pnpm test
 pnpm build
 ```
 
-The weekly contract-version workflow compares this adopted version with the canonical source and
-fails visibly when review is required; it never replaces the local contract.
+The weekly GitHub check opens one review issue per newer minor or patch version. Closing
+the issue acknowledges that release. Major changes, older upstream versions, malformed
+versions and download failures still fail the check. Adoption always requires review.
 
 ## Decisions and change history
 
@@ -192,7 +193,7 @@ Portfolio handoff summary:
 {
   "name": "Grande Burrito Sign & Sheet System",
   "status": "emerging",
-  "contractVersion": "1.0.0",
+  "contractVersion": "1.1.0",
   "summary": "A sign-led, menu-sheet-inspired system that keeps restaurant decisions clear and resilient.",
   "principles": [
     {
