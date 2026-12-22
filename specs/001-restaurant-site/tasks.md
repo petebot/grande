@@ -194,6 +194,7 @@ without undocumented setup knowledge.
 - [ ] T067 Resolve performance, accessibility, SEO, outage, and visual-regression failures and record final evidence in `docs/validation/release.md`
 - [ ] T068 Replace or remove every provisional fact and asset, obtain business approval, and complete the launch gate in `docs/launch-checklist.md`
 - [ ] T069 Run the entire `specs/001-restaurant-site/quickstart.md` workflow and record final command results in `docs/validation/quickstart.md`
+- [x] T070 [US4] Adopt contract 1.1.0 and open one review issue per compatible update in the weekly design-system workflow (#101).
 
 ---
 

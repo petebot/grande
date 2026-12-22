@@ -13,3 +13,6 @@ specs/
 .idea/
 .vscode/
 pnpm-lock.yaml
+
+# Keep the reviewed upstream Markdown verbatim.
+/DESIGN_SYSTEM_CONTRACT.md
